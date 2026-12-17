@@ -1,9 +1,3 @@
-"""Mục 4.2 (Pha 1) và Mục 4.6 (Pha 2): hàng máy chờ kiểm tra của cửa hàng PhoneDoc.
-
-Máy đến trước được kiểm tra trước. Mỗi phần tử trong hàng là mã bảo hành (chuỗi).
-LinkedQueue lưu dữ liệu bằng các Node nối nhau (head, tail); không dùng list hay collections.deque bên trong.
-"""
-
 
 class Node:
     def __init__(self, value, next=None):
@@ -13,58 +7,80 @@ class Node:
 
 class LinkedQueue:
     def __init__(self):
-        self.head = None    # node đầu hàng (máy sắp được kiểm tra)
-        self.tail = None    # node cuối hàng (máy vừa đến)
+        self.head = None
+        self.tail = None
         self._size = 0
 
     def is_empty(self):
-        """Có sẵn."""
         return self.head is None
 
     def peek(self):
-        """Có sẵn. Trả về giá trị ở đầu hàng, không lấy ra."""
         if self.head is None:
             raise IndexError("hàng đợi rỗng")
         return self.head.value
 
     def to_list(self):
-        """Có sẵn. Trả về list các giá trị từ đầu đến cuối hàng (dùng khi chạy thử)."""
         ket_qua = []
         current = self.head
+
         while current is not None:
             ket_qua.append(current.value)
             current = current.next
+
         return ket_qua
 
     def enqueue(self, value):
-        """Thêm value vào cuối hàng trong O(1)."""
         node_moi = Node(value)
+
         if self.head is None:
             self.head = node_moi
             self.tail = node_moi
         else:
             self.tail.next = node_moi
             self.tail = node_moi
+
         self._size += 1
 
     def dequeue(self):
-        """Lấy và trả về giá trị ở đầu hàng trong O(1). Hàng rỗng báo IndexError("hàng đợi rỗng")
-        (gọi self.peek() hoặc chép dòng raise trong peek() đều được)."""
-        # HOAN_THIEN
         if self.head is None:
             raise IndexError("hàng đợi rỗng")
-        gia_tri = self.head
+
+        gia_tri = self.head.value
         self.head = self.head.next
         self._size -= 1
+
         if self.head is None:
             self.tail = None
+
         return gia_tri
 
     def size(self):
         return self._size
 
     def roi_hang(self, value):
-        """PHA 2 (Mục 4.6). Máy có mã bảo hành value rời hàng: bỏ node đầu tiên có giá trị value.
-        Có thì trả True, không có thì trả False và hàng giữ nguyên."""
-        # PHA_2
-        pass
+        current = self.head
+        previous = None
+
+        while current is not None:
+
+            if current.value == value:
+
+                if previous is None:
+                    self.head = current.next
+                else:
+                    previous.next = current.next
+
+                if current is self.tail:
+                    self.tail = previous
+
+                self._size -= 1
+
+                if self.head is None:
+                    self.tail = None
+
+                return True
+
+            previous = current
+            current = current.next
+
+        return False

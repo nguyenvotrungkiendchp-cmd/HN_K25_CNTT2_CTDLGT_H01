@@ -1,9 +1,5 @@
-"""Mục 4.3 và 4.4: danh sách lịch bảo hành trong ngày, có nút Hoàn tác và Làm lại."""
-
 
 class ArrayStack:
-    """Có sẵn. Ngăn xếp cài bằng list (thêm, lấy ở cuối list)."""
-
     def __init__(self):
         self._items = []
 
@@ -29,31 +25,95 @@ class ArrayStack:
 
 class LichBaoHanh:
     def __init__(self):
-        self.ds_bao_hanh = []              # mã bảo hành theo thứ tự đặt trong lịch bảo hành
-        self._lich_su = ArrayStack()   # các thao tác đã làm, thao tác gần nhất ở đỉnh
-        self._lam_lai = ArrayStack()   # Mục 4.4: các thao tác vừa hoàn tác, chờ làm lại
+        self.ds_bao_hanh = []
+        self._lich_su = ArrayStack()
+        self._lam_lai = ArrayStack()
+
+    def _xoa_lam_lai(self):
+        self._lam_lai = ArrayStack()
 
     def dat_bao_hanh(self, ma_bao_hanh):
-        """Có sẵn phần đặt lịch (làm mẫu cho Mục 4.3): thêm mã bảo hành vào cuối danh sách, ghi ("dat", ma_bao_hanh).
-        Dòng HOAN_THIEN bên dưới thuộc Mục 4.4: xoá hết các thao tác đang chờ làm lại."""
         self.ds_bao_hanh.append(ma_bao_hanh)
+
         self._lich_su.push(("dat", ma_bao_hanh))
-        # HOAN_THIEN (Mục 4.4)
+
+        self._xoa_lam_lai()
 
     def huy_bao_hanh(self, ma_bao_hanh):
-        vi_tri = self.ds_bao_hanh.index(ma_bao_hanh)
+        try:
+            vi_tri = self.ds_bao_hanh.index(ma_bao_hanh)
+        except ValueError:
+            return False
+
         self.ds_bao_hanh.pop(vi_tri)
-        self._lich_su.push("huy",ma_bao_hanh,vi_tri)
+
+        self._lich_su.push(
+            ("huy", ma_bao_hanh, vi_tri)
+        )
+
+        self._xoa_lam_lai()
+
+        return True
 
     def hoan_tac(self):
-        """Bỏ thao tác gần nhất, đưa danh sách về trạng thái trước thao tác đó, trả về mã bảo hành.
-        Không có thao tác nào thì trả None.
-        Mục 4.4: đẩy bộ thao tác vừa bỏ vào _lam_lai."""
-        # HOAN_THIEN
-        pass
+        if self._lich_su.is_empty():
+            return None
+
+        thao_tac = self._lich_su.pop()
+
+        loai = thao_tac[0]
+        ma_bao_hanh = thao_tac[1]
+
+        if loai == "dat":
+
+            # Xóa lần xuất hiện cuối cùng
+            for i in range(
+                len(self.ds_bao_hanh) - 1, -1, -1
+            ):
+                if self.ds_bao_hanh[i] == ma_bao_hanh:
+                    self.ds_bao_hanh.pop(i)
+                    break
+
+        else:
+
+            vi_tri = thao_tac[2]
+
+            self.ds_bao_hanh.insert(
+                vi_tri, ma_bao_hanh
+            )
+
+        self._lam_lai.push(thao_tac)
+
+        return ma_bao_hanh
 
     def lam_lai(self):
-        """Mục 4.4. Làm lại thao tác ở đỉnh _lam_lai trực tiếp trên ds_bao_hanh (không gọi dat_bao_hanh, huy_bao_hanh),
-        đẩy chính bộ đó vào _lich_su một lần, trả về mã bảo hành. _lam_lai rỗng thì trả None."""
-        # HOAN_THIEN
-        pass
+        if self._lam_lai.is_empty():
+            return None
+
+        thao_tac = self._lam_lai.pop()
+
+        loai = thao_tac[0]
+        ma_bao_hanh = thao_tac[1]
+
+        if loai == "dat":
+
+            self.ds_bao_hanh.append(ma_bao_hanh)
+
+        else:
+
+            vi_tri = thao_tac[2]
+
+            if (
+                vi_tri < len(self.ds_bao_hanh)
+                and self.ds_bao_hanh[vi_tri] == ma_bao_hanh
+            ):
+                self.ds_bao_hanh.pop(vi_tri)
+            else:
+                try:
+                    self.ds_bao_hanh.remove(ma_bao_hanh)
+                except ValueError:
+                    pass
+
+        self._lich_su.push(thao_tac)
+
+        return ma_bao_hanh
